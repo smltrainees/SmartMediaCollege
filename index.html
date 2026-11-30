@@ -2452,6 +2452,22 @@
         :root[data-theme="dark"] .enq .enq-err, :root[data-theme="dark"] .enq .enq-fail { color: #ff7b72 }
         :root[data-theme="dark"] .enq input[aria-invalid="true"] { border-color: #ff7b72 }
         .enq .enq-ok { text-align: center }
+        /* "I'm not a robot" checkbox + hidden bot trap (both forms) */
+        .chk { display: flex; align-items: center; gap: 12px; margin: 16px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-weight: 600; font-size: .9375rem; cursor: pointer; user-select: none }
+        .enq .chk { display: flex; align-items: center; gap: 12px; margin: 16px 0 0; font-size: .9375rem }
+        .enq .chk input, .chk input { display: inline-block; width: 22px; height: 22px; padding: 0; margin: 0; flex: none; accent-color: var(--brand); cursor: pointer }
+        .chk:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(5, 89, 158, .22) }
+        .chk.bad { border-color: #d93025 }
+        :root[data-theme="dark"] .chk.bad { border-color: #ff7b72 }
+        /* validation messages (contact form) and required marks */
+        .ferr { min-height: 1.1em; margin: 4px 0 0; color: #d93025; font-size: .8125rem }
+        .req { color: #c70206; font-style: normal; margin-left: 2px }
+        .req-note { margin: 0 0 4px; font-size: .8125rem; color: var(--muted) }
+        #v-contact input[aria-invalid="true"], #v-contact textarea[aria-invalid="true"] { border-color: #d93025; box-shadow: 0 0 0 1px #d93025 }
+        :root[data-theme="dark"] .ferr { color: #ff7b72 }
+        :root[data-theme="dark"] .req { color: #ff7b72 }
+        :root[data-theme="dark"] #v-contact input[aria-invalid="true"], :root[data-theme="dark"] #v-contact textarea[aria-invalid="true"] { border-color: #ff7b72; box-shadow: 0 0 0 1px #ff7b72 }
+        .hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden }
         .enq .enq-ok .tick { width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; background: #e6f4ea; color: #188038; display: grid; place-items: center; font-size: 28px }
         .enq .enq-ok p { margin: 0 auto 18px; color: var(--muted) }
         /* ===== END BACK-TO-TOP + ENQUIRY ===== */
@@ -2843,12 +2859,16 @@
                         <h3>Send an enquiry</h3>
                         <div class="note">No backend is connected in this preview, so the button opens your email app
                             instead of claiming to submit.</div>
-                        <label for="n">Name</label><input id="n"><label for="e">Email</label><input id="e"
-                            type="email"><label for="s">Subject</label><input id="s"><label for="p">Contact
-                            number</label><input id="p" inputmode="tel"><label for="m">Message</label><textarea id="m"
-                            rows="3"></textarea>
-                        <p id="err" style="color:#c0392b;font:14px Arial;min-height:20px"></p><button class="btn"
-                            id="send">Email the college</button>
+                        <p class="req-note"><i class="req" aria-hidden="true">*</i> Required fields</p>
+                        <label for="n">Name<i class="req" aria-hidden="true">*</i></label><input id="n" autocomplete="name" maxlength="80" aria-required="true" aria-describedby="n-e"><div class="ferr" id="n-e" role="alert"></div>
+                        <label for="e">Email<i class="req" aria-hidden="true">*</i></label><input id="e" type="email" autocomplete="email" aria-required="true" aria-describedby="e-e"><div class="ferr" id="e-e" role="alert"></div>
+                        <label for="s">Subject<i class="req" aria-hidden="true">*</i></label><input id="s" aria-required="true" aria-describedby="s-e"><div class="ferr" id="s-e" role="alert"></div>
+                        <label for="p">Contact number<i class="req" aria-hidden="true">*</i></label><input id="p" type="tel" inputmode="tel" autocomplete="tel" maxlength="18" aria-required="true" aria-describedby="p-e"><div class="ferr" id="p-e" role="alert"></div>
+                        <label for="m">Message<i class="req" aria-hidden="true">*</i></label><textarea id="m" rows="3" aria-required="true" aria-describedby="m-e"></textarea><div class="ferr" id="m-e" role="alert"></div>
+                        <label class="chk" for="human"><input type="checkbox" id="human" aria-describedby="human-e"><span>I'm not a robot</span></label>
+                        <div class="ferr" id="human-e" role="alert"></div>
+                        <div class="hp" aria-hidden="true"><input type="text" id="hp" tabindex="-1" autocomplete="off" aria-label="Leave this field empty"></div>
+                        <button class="btn" id="send" type="button" style="margin-top:12px">Email the college</button>
                     </div>
                 </div>
             </section>
@@ -3030,11 +3050,32 @@ ${extra(c.id)}
         function reveal() {if (!io) return; document.querySelectorAll(".view.on .card,.view.on section h2,.view.on .sub,.view.on .stat>div,.view.on .cta,.view.on .note,.view.on details.lg,.view.on .asym>*,.view.on blockquote").forEach((el, i) => {el.classList.remove("in"); el.classList.add("rv"); el.style.setProperty("--d", (i % 4) * .08 + "s"); io.observe(el)}); document.querySelectorAll(".view.on b[data-n]").forEach(b => {b.textContent = "0" + (b.dataset.s || ""); io.observe(b)})}
         document.addEventListener("click", e => {const b = e.target.closest(".dd>button"); document.querySelectorAll(".dd.open").forEach(d => {if (!b || d !== b.parentNode) d.classList.remove("open")}); if (b) b.parentNode.classList.toggle("open")});
         addEventListener("hashchange", route); route();
-        $("send").onclick = () => {
-            const n = $("n").value.trim(), p = $("p").value.trim(), m = $("m").value.trim();
-            const e = $("e").value.trim(), sj = $("s").value.trim(); if (!n || !/^\S+@\S+\.\S+$/.test(e) || !sj || !/^[+\d][\d\s-]{7,}$/.test(p) || !m) {$("err").textContent = "Please complete every field with a valid email and contact number."; return }
-            $("err").textContent = ""; location.href = "mailto:mail@smartmediacollege.com?subject=" + encodeURIComponent(sj) + "&body=" + encodeURIComponent(m + "\n\nName: " + n + "\nEmail: " + e + "\nContact: " + p)
-        };
+        /* Contact form: a message under every required field, plus the "I'm not a robot" box */
+        (function () {
+            const nameRe = /^[\p{L}\p{M}][\p{L}\p{M} .'\u2019-]{1,79}$/u;
+            const rules = {
+                n: v => !v ? "Please enter your name." : nameRe.test(v) ? "" : "Please enter a valid name.",
+                e: v => !v ? "Please enter your email address." : /^\S+@\S+\.\S+$/.test(v) ? "" : "Please enter a valid email address, for example name@example.com.",
+                s: v => v ? "" : "Please enter a subject.",
+                p: v => { if (!v) return "Please enter your contact number."; const d = v.replace(/[\s()-]/g, ""); return /^(\+?91|0)?[6-9]\d{9}$/.test(d) || /^\+\d{8,15}$/.test(d) ? "" : "Enter a valid mobile number (10 digits)." },
+                m: v => v ? "" : "Please enter your message."
+            };
+            const show = (id, msg) => { $(id + "-e").textContent = msg; msg ? $(id).setAttribute("aria-invalid", "true") : $(id).removeAttribute("aria-invalid"); return msg };
+            const box = $("human").closest(".chk");
+            Object.keys(rules).forEach(id => $(id).addEventListener("input", () => { if ($(id).getAttribute("aria-invalid")) show(id, rules[id]($(id).value.trim())) }));
+            $("human").addEventListener("change", () => { if ($("human").checked) { $("human-e").textContent = ""; box.classList.remove("bad") } });
+            $("send").onclick = () => {
+                let first = null;
+                Object.keys(rules).forEach(id => { const msg = show(id, rules[id]($(id).value.trim())); if (msg && !first) first = $(id) });
+                const hm = $("human").checked ? "" : "Please tick the box to confirm you are not a robot.";
+                $("human-e").textContent = hm; box.classList.toggle("bad", !!hm);
+                if (first) { first.focus(); return }
+                if (hm) { $("human").focus(); return }
+                if ($("hp").value) return;   /* hidden field filled in: a bot */
+                const n = $("n").value.trim(), e = $("e").value.trim(), sj = $("s").value.trim(), p = $("p").value.trim(), m = $("m").value.trim();
+                location.href = "mailto:mail@smartmediacollege.com?subject=" + encodeURIComponent(sj) + "&body=" + encodeURIComponent(m + "\n\nName: " + n + "\nEmail: " + e + "\nContact: " + p);
+            };
+        })();
     </script>
 
     <script>
@@ -3460,6 +3501,9 @@ document.addEventListener("DOMContentLoaded", function () {
             <label for="enq-phone">Contact No<i aria-hidden="true">*</i></label>
             <input id="enq-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="18" placeholder="e.g. 98765 43210" required aria-describedby="enq-phone-e">
             <div class="enq-err" id="enq-phone-e" role="alert"></div>
+            <label class="chk" id="enq-chk" for="enq-human"><input type="checkbox" id="enq-human" name="human" aria-describedby="enq-human-e"><span>I'm not a robot</span></label>
+            <div class="enq-err" id="enq-human-e" role="alert"></div>
+            <div class="hp" aria-hidden="true"><label>Leave this field empty<input type="text" id="enq-hp" name="website" tabindex="-1" autocomplete="off"></label></div>
             <button class="btn enq-go" id="enq-go" type="submit">Submit</button>
             <p class="enq-fail" id="enq-fail" role="alert" hidden></p>
         </form>
@@ -3510,16 +3554,20 @@ document.addEventListener("DOMContentLoaded", function () {
         const nameEl = document.getElementById("enq-name"), phoneEl = document.getElementById("enq-phone");
         const nameErr = document.getElementById("enq-name-e"), phoneErr = document.getElementById("enq-phone-e");
         const go = document.getElementById("enq-go"), fail = document.getElementById("enq-fail");
+        const humanEl = document.getElementById("enq-human"), humanBox = document.getElementById("enq-chk"), humanErr = document.getElementById("enq-human-e"), trapEl = document.getElementById("enq-hp");
+        let openedAt = 0;
         const touchLike = () => window.matchMedia("(hover: none), (pointer: coarse)").matches || window.innerWidth <= 760;
 
         function reset() {
             form.reset(); ok.hidden = true; form.hidden = false; fail.hidden = true;
             [nameEl, phoneEl].forEach((el) => el.removeAttribute("aria-invalid"));
-            nameErr.textContent = phoneErr.textContent = "";
+            nameErr.textContent = phoneErr.textContent = humanErr.textContent = "";
+            humanBox.classList.remove("bad");
             go.disabled = false; go.textContent = "Submit";
         }
         function openEnquiry() {
             reset();
+            openedAt = performance.now();
             if (!dlg.open) dlg.showModal();
             if (!touchLike()) nameEl.focus();            // no keyboard pop-up on phones
             else { dlg.setAttribute("tabindex", "-1"); dlg.focus(); }
@@ -3554,12 +3602,24 @@ document.addEventListener("DOMContentLoaded", function () {
         nameEl.addEventListener("input", () => { if (nameEl.getAttribute("aria-invalid")) mark(nameEl, nameErr, checkName(nameEl.value.trim())); });
         phoneEl.addEventListener("input", () => { if (phoneEl.getAttribute("aria-invalid")) mark(phoneEl, phoneErr, checkPhone(phoneEl.value.trim())); });
 
+        humanEl.addEventListener("change", () => { if (humanEl.checked) { humanErr.textContent = ""; humanBox.classList.remove("bad"); } });
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
             const name = nameEl.value.trim().replace(/\s+/g, " "), phone = phoneEl.value.trim();
             const ne = checkName(name), pe = checkPhone(phone);
             mark(nameEl, nameErr, ne); mark(phoneEl, phoneErr, pe);
+            const he = humanEl.checked ? "" : "Please tick the box to confirm you are not a robot.";
+            humanErr.textContent = he; humanBox.classList.toggle("bad", !!he);
             if (ne || pe) { (ne ? nameEl : phoneEl).focus(); return; }
+            if (he) { humanEl.focus(); return; }
+            if (trapEl.value) {                                   // hidden field filled in: a bot. Pretend it worked, send nothing.
+                document.getElementById("enq-ok-msg").textContent = "Thanks. Our team will contact you soon.";
+                form.hidden = true; ok.hidden = false; return;
+            }
+            if (performance.now() - openedAt < 2000) {            // filled in faster than a person can
+                fail.textContent = "Please take a moment to check your details, then submit again.";
+                fail.hidden = false; return;
+            }
 
             go.disabled = true; go.textContent = "Sending…"; fail.hidden = true;
             try {
