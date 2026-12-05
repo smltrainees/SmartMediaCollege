@@ -806,7 +806,7 @@
 
         /* keeps the logo readable in dark mode */
 
-        /* ===== RESPONSIVE SETUP (desktop >=1400, laptop 1081-1399, tablet 721-1080, phone <=720) ===== */
+        /* ===== RESPONSIVE SETUP (desktop >=1400, laptop 1280-1399, tablet/small laptop 721-1279 with hamburger menu, phone <=720) ===== */
         img,
         svg,
         video {
@@ -939,7 +939,7 @@
             }
         }
 
-        @media (max-width: 1080px) {
+        @media (max-width: 1279px) {
             header .wrap {
                 flex-wrap: wrap
             }
@@ -2667,6 +2667,23 @@
         .fi .btns { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 6px }
         @media (max-width: 820px) { .findus { grid-template-columns: 1fr } }
         /* ===== END NEW SECTIONS ===== */
+
+        /* ===== HEADER LOGOS (added): two logos that scale with the screen, and the menu switch point. Delete to the END marker to undo. ===== */
+        :root { --logo-h: 65px }
+        header .wrap > .logos { display: flex; align-items: center; gap: clamp(6px, 1.4vw, 14px); min-width: 0; flex: 0 1 auto; margin-left: 0 }   /* margin-left: 0 beats the old "header .wrap > div { margin-left: auto }" rule meant for the right-hand buttons */
+        header .logos .logo { display: block; flex: 0 1 auto; min-width: 0 }
+        header .logos .logo img { display: block; height: var(--logo-h) !important; width: auto; max-width: 100%; object-fit: contain; padding: 2px 6px }
+        header .logos .logo + .logo { padding-left: clamp(6px, 1.4vw, 14px); border-left: 1px solid var(--line) }
+        .btn.hd-apply, .btn.nav-apply { white-space: nowrap }
+        @media (min-width: 1280px) and (max-width: 1399px) {      /* laptops: a little tighter so everything fits on one line */
+            :root { --logo-h: 48px }
+            header .wrap { max-width: 1400px; padding-inline: 20px }
+            #mainnav { gap: 12px }
+        }
+        @media (max-width: 1279px) { :root { --logo-h: clamp(40px, 5.2vw, 56px) } }
+        @media (max-width: 480px) { :root { --logo-h: 38px } header .logos .logo img { padding: 2px 3px } }
+        @media (max-width: 360px) { :root { --logo-h: 32px } header .logos .logo + .logo { padding-left: 6px } }
+        /* ===== END HEADER LOGOS ===== */
     </style>
 </head>
 
@@ -2678,13 +2695,9 @@
     </div>
     <header>
         <div class="wrap">
-            <div style="display:flex;gap:10px;align-items:center">
-            <a class="logo" href="#/" aria-label="Smart Media College home"><img
-                    src="images/ASAP-logo.png"
-                    alt="Smart Media College" style="height:65px;width:auto;display:block"></a>
-            <a class="logo" href="#/" aria-label="Smart Media College home"><img
-                    src="images/Smart-logo.png"
-                    alt="Smart Media College" style="height:65px;width:auto;display:block"></a>
+            <div class="logos">
+                <a class="logo" href="#/"><img src="images/ASAP-logo.png" alt="ASAP"></a>
+                <a class="logo" href="#/" aria-label="Smart Media College home"><img src="images/Smart-logo.png" alt="Smart Media College"></a>
             </div>
             <nav id="mainnav"><a href="#/">Home</a>
                 <div class="dd"><button type="button">About Us</button>
@@ -3175,7 +3188,7 @@ ${extra(c.id)}
             nb.addEventListener("click", () => {const o = hd.classList.toggle("open"); nb.setAttribute("aria-expanded", String(o)); nb.setAttribute("aria-label", o ? "Close menu" : "Open menu")});
             nav.addEventListener("click", e => {if (e.target.closest("a")) closeMenu()});
             addEventListener("hashchange", closeMenu);
-            addEventListener("resize", () => {if (innerWidth > 1080) closeMenu()});
+            addEventListener("resize", () => {if (innerWidth > 1279) closeMenu()});
             document.addEventListener("keydown", e => {if (e.key === "Escape") closeMenu()});
         })();
     </script>
