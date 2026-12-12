@@ -1685,7 +1685,6 @@
         }
         /* top bar: single group on the right (centred on phones, see the 720px rule above) */
         @media (min-width: 721px) { .util .wrap { justify-content: flex-end } }
-        @media (max-width: 720px) { .hd-apply{display:none;}}
         .util a:first-child { margin-right: 6px }
         .util a:last-child { margin-left: 6px; margin-right: 0 }
         /* touch screens force min-height 44px; keep the round theme button round and the menu button square */
@@ -2682,8 +2681,12 @@
             #mainnav { gap: 12px }
         }
         @media (max-width: 1279px) { :root { --logo-h: clamp(40px, 5.2vw, 56px) } }
-        @media (max-width: 480px) { :root { --logo-h: 38px } header .logos .logo img { padding: 2px 3px } }
-        @media (max-width: 360px) { :root { --logo-h: 32px } header .logos .logo + .logo { padding-left: 6px } }
+        @media (max-width: 720px) {
+            header .hd-apply, header .nav-apply { display: none !important }   /* phones: the bottom Apply / Call bar already has Apply */
+            header .wrap > .logos { flex: 1 1 0 }   /* logos take the leftover room and shrink to fit, so the buttons can never be pushed onto a second row */
+        }
+        @media (max-width: 480px) { :root { --logo-h: 42px } header .logos .logo img { padding: 2px 3px } }
+        @media (max-width: 360px) { :root { --logo-h: 34px } header .logos .logo + .logo { padding-left: 6px } }
         /* ===== END HEADER LOGOS ===== */
     </style>
 </head>
